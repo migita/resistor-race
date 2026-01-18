@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resistor Race (Year 7)</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div>
+        <h1>Resistor Race</h1>
+        <p class="subtitle">Single-player practice: digits & multipliers (no tolerance)</p>
+      </div>
+      <div class="stats" aria-label="Game stats">
+        <div class="stat"><span class="k">Turns</span><span class="v" id="statTurns">0</span></div>
+        <div class="stat"><span class="k">Correct</span><span class="v" id="statCorrect">0</span></div>
+        <div class="stat"><span class="k">Wrong</span><span class="v" id="statWrong">0</span></div>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="controls">
+        <button id="rollBtn" class="btn" type="button">Roll dice</button>
+        <div class="dice">Roll: <span id="diceVal">–</span></div>
+        <div class="pos">Position: <span id="posVal">1</span> / <span id="posMax">30</span></div>
+        <button id="restartBtn" class="btn btn-secondary" type="button">Restart</button>
+      </div>
+
+      <div class="legend" aria-label="Legend">
+        <div class="legend-item"><span class="badge">N→C D</span> Number → Color (digit)</div>
+        <div class="legend-item"><span class="badge">N→C M</span> Number → Color (multiplier)</div>
+        <div class="legend-item"><span class="badge">C→N D</span> Color → Number (digit)</div>
+        <div class="legend-item"><span class="badge">C→N M</span> Color → Number (multiplier)</div>
+        <div class="legend-item"><span class="badge badge-bomb">💣</span> Bomb zone (last 8 cells). Wrong answer = back to start.</div>
+      </div>
+    </section>
+
+    <section class="board-wrap">
+      <div id="board" class="board" aria-label="Game board"></div>
+    </section>
+
+    <details class="cheatsheet">
+      <summary>Cheat sheet (optional)</summary>
+      <div class="cheatsheet-grid">
+        <div>
+          <h3>Digits</h3>
+          <ul id="cheatDigits"></ul>
+        </div>
+        <div>
+          <h3>Multipliers</h3>
+          <ul id="cheatMult"></ul>
+        </div>
+      </div>
+    </details>
+
+    <footer class="footer">
+      Wrong answer rule: normal cells → go back 3. Bomb cells (last 8) → back to start.
+    </footer>
+  </main>
+
+  <!-- Modal -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card" role="document">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="qTitle">Question</div>
+          <div class="modal-sub" id="qSub"> </div>
+        </div>
+        <button id="closeModal" class="icon-btn" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div class="draw" id="drawCard" aria-label="Drawn card"></div>
+
+      <div class="question" id="qText"></div>
+
+      <div class="options" id="options"></div>
+
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+
+      <div class="modal-actions">
+        <button id="continueBtn" class="btn" type="button" disabled>Continue</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
