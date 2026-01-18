@@ -447,15 +447,16 @@
 
     if (isCorrect) {
       state.correct += 1;
-      setFeedback(`Correct. ${q.explain}`, 'ok');
 
       if (state.lastLandingPos === TOTAL_CELLS - 1) {
         state.finished = true;
         elRollBtn.disabled = true;
-        setTimeout(() => {
-          setFeedback(`You finished! ${q.explain}`, 'ok');
-        }, 0);
+        setFeedback(`You finished! ${q.explain}`, 'ok');
+      } else {
+        setFeedback(`Correct. ${q.explain}`, 'ok');
       }
+
+      updateHUD();
     } else {
       state.wrong += 1;
 
