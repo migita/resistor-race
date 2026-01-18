@@ -136,6 +136,7 @@
     lastLandingPos: null,
     lastQuestion: null,
     finished: false,
+    mustAnswerAgain: false, // true if player answered wrong and must answer for new cell
   };
 
   // --- Board generation ---
@@ -447,6 +448,7 @@
 
     if (isCorrect) {
       state.correct += 1;
+      state.mustAnswerAgain = false;
 
       if (state.lastLandingPos === TOTAL_CELLS - 1) {
         state.finished = true;
@@ -459,14 +461,15 @@
       updateHUD();
     } else {
       state.wrong += 1;
+      state.mustAnswerAgain = true;
 
       if (q.bomb) {
         state.position = 0;
-        setFeedback(`Wrong. ${q.explain}. Bomb! Back to start.`, 'bad');
+        setFeedback(`Wrong. ${q.explain}. Bomb! Back to start. Answer the question for cell 1.`, 'bad');
       } else {
-        const backTo = Math.max((state.lastLandingPos ?? state.position) - 3, 0);
+        const backTo = Math.max((state.position) - 3, 0);
         state.position = backTo;
-        setFeedback(`Wrong. ${q.explain}. Go back 3 to cell ${formatCellNum(backTo)}.`, 'bad');
+        setFeedback(`Wrong. ${q.explain}. Go back 3 to cell ${formatCellNum(backTo)}. Answer again!`, 'bad');
       }
 
       updateCurrentCellHighlight();
@@ -504,6 +507,7 @@
     state.lastLandingPos = null;
     state.lastQuestion = null;
     state.finished = false;
+    state.mustAnswerAgain = false;
 
     elDiceVal.textContent = '–';
     elRollBtn.disabled = false;
@@ -526,27 +530,33 @@
   elRestartBtn.addEventListener('click', restart);
 
   continueBtn.addEventListener('click', () => {
-    closeModal();
-    // After closing, if the player finished, show a gentle hint in the dice area.
-    if (state.finished) {
-      elDiceVal.textContent = '🏁';
+    if (state.mustAnswerAgain) {
+      // Player answered wrong, show new question for the cell they moved back to
+      const q = buildQuestionForCell(state.position);
+      showQuestion(q, state.position);
+    } else {
+      closeModal();
+      // After closing, if the player finished, show a gentle hint in the dice area.
+      if (state.finished) {
+        elDiceVal.textContent = '🏁';
+      }
     }
   });
 
   closeModalBtn.addEventListener('click', () => {
-    // Don't allow closing before answering
-    if (state.awaitingAnswer) return;
+    // Don't allow closing before answering or if must answer again
+    if (state.awaitingAnswer || state.mustAnswerAgain) return;
     closeModal();
   });
 
   modal.addEventListener('click', (e) => {
-    // Click outside card closes only after answer
-    if (e.target === modal && !state.awaitingAnswer) closeModal();
+    // Click outside card closes only after correct answer
+    if (e.target === modal && !state.awaitingAnswer && !state.mustAnswerAgain) closeModal();
   });
 
-  // Keyboard: Escape closes only after answer
+  // Keyboard: Escape closes only after correct answer
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !state.awaitingAnswer) closeModal();
+    if (e.key === 'Escape' && !state.awaitingAnswer && !state.mustAnswerAgain) closeModal();
   });
 
   // --- Init ---
